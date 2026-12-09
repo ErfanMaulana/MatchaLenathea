@@ -29,12 +29,16 @@ function MenuCard({
   return (
     <article className="menu-card">
       <div className="menu-card-art-wrap">
-        <Image
-          src={item.image}
-          alt={item.name}
-          fill
-          sizes="(max-width: 760px) 45vw, (max-width: 1050px) 30vw, 23vw"
-        />
+        {item.image ? (
+          <Image
+            src={item.image}
+            alt={item.name}
+            fill
+            sizes="(max-width: 760px) 45vw, (max-width: 1050px) 30vw, 23vw"
+          />
+        ) : (
+          <div className="menu-card-image-placeholder" aria-hidden="true">Matcha Lenathea</div>
+        )}
       </div>
       <div className="menu-card-body">
         <div className="matcha-level" aria-label={`Matcha level ${item.level} out of 5`}>
@@ -66,10 +70,12 @@ export function MenuSection({
   items = allMenuItems,
   cart,
   onSelectItem,
+  statusMessage,
 }: {
   items?: MenuItem[];
   cart: CartItem[];
   onSelectItem: (item: MenuItem) => void;
+  statusMessage?: string;
 }) {
   const [activeFilter, setActiveFilter] = useState<Filter>("all");
   const visibleItems = useMemo(
@@ -88,6 +94,7 @@ export function MenuSection({
           <h2>Find your matcha.</h2>
           <p>From a bright first sip to something sweet. Find the matcha level that feels right for you.</p>
         </div>
+        {statusMessage && <p className="menu-data-error" role="status">{statusMessage}</p>}
       </div>
 
       <div className="menu-filters" role="group" aria-label="Filter menu by category">
@@ -115,6 +122,9 @@ export function MenuSection({
             onSelect={() => onSelectItem(item)}
           />
         ))}
+        {visibleItems.length === 0 && !statusMessage && (
+          <p className="menu-empty-message">No items are currently available in this category.</p>
+        )}
       </div>
       <div className="menu-bottom-note">
         <Icon name="spark" width={17} height={17} />

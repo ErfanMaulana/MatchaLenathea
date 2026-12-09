@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Icon } from "@/components/Icons";
 import { useCart } from "@/components/CartProvider";
 import { OrderPageLayout } from "@/components/OrderPageLayout";
-import { menuItems } from "@/data/menu";
 import { formatPrice, getCartItemCount, getItemUnitPrice } from "@/lib/order";
 
 export default function ConfirmationPage() {
@@ -16,7 +15,7 @@ export default function ConfirmationPage() {
         <div className="confirmation-columns">
           <section className="confirmation-hero">
             <Icon name="leaf" width={42} height={42} />
-            <span className="order-kicker">Order complete / Prototype</span>
+            <span className="order-kicker">Order complete / Pickup</span>
             <h1>Order confirmed.</h1>
             <p>Keep this reference for pickup.</p>
             <strong className="order-reference">{lastOrder.reference}</strong>
@@ -37,11 +36,9 @@ export default function ConfirmationPage() {
             </div>
             <ul className="confirmed-items">
               {lastOrder.items.map((line) => {
-                const item = menuItems.find((menuItem) => menuItem.id === line.menuId);
-                if (!item) return null;
                 return (
                   <li key={line.id}>
-                    <span>{item.name} × {line.quantity}</span>
+                    <span>{line.name} × {line.quantity}</span>
                     <strong>{formatPrice(getItemUnitPrice(line) * line.quantity)}</strong>
                   </li>
                 );
@@ -54,7 +51,7 @@ export default function ConfirmationPage() {
             <Link className="button button-green summary-action" href="/#our-menu">
               Back to menu
             </Link>
-            <span className="summary-footnote">No real order or payment was sent.</span>
+            <span className="summary-footnote">Keep your reference. Payment is collected at pickup.</span>
           </section>
         </div>
       ) : (

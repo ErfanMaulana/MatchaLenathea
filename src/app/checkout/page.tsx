@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/Icons";
 import { useCart } from "@/components/CartProvider";
 import { OrderPageLayout } from "@/components/OrderPageLayout";
 import { OrderSummary } from "@/components/OrderSummary";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 const outlets = [
   { name: "Senopati", hours: "Open daily 08:00 - 22:00" },
@@ -15,13 +16,42 @@ const outlets = [
 
 export default function CheckoutPage() {
   const [outlet, setOutlet] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [orderError, setOrderError] = useState("");
+  const submissionStarted = useRef(false);
   const router = useRouter();
   const { cart, itemCount, completeOrder } = useCart();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!outlet || cart.length === 0) return;
-    const order = completeOrder(outlet);
+    if (!outlet || cart.length === 0 || submissionStarted.current) return;
+    setOrderError("");
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) {
+      setOrderError("Pemesanan online belum dikonfigurasi. Silakan hubungi outlet.");
+      return;
+    }
+
+    submissionStarted.current = true;
+    setSubmitting(true);
+    const { data, error } = await supabase.rpc("place_pickup_order", {
+      p_outlet: outlet,
+      p_items: cart.map(({ menuId, quantity, milk, sugar }) => ({
+        menuItemId: menuId,
+        quantity,
+        milk,
+        sugar,
+      })),
+    });
+    setSubmitting(false);
+    if (error || !data?.[0]) {
+      submissionStarted.current = false;
+      console.error("Unable to create pickup order.", error);
+      setOrderError("Pesanan belum dapat dibuat. Periksa koneksi lalu coba lagi.");
+      return;
+    }
+
+    const order = completeOrder(outlet, data[0].reference, data[0].total_idr);
     if (order) router.push("/confirmation");
   }
 
@@ -67,6 +97,7 @@ export default function CheckoutPage() {
             <h2>Pay at pickup</h2>
             <p>Payment is made at the outlet when you collect your order.</p>
           </section>
+          {orderError && <p className="checkout-error" role="alert">{orderError}</p>}
           {cart.length === 0 && (
             <Link className="checkout-empty-link" href="/#our-menu">
               Your cart is empty. Add an item from the menu.
@@ -82,11 +113,11 @@ export default function CheckoutPage() {
           <button
             className="button button-green summary-action"
             type="submit"
-            disabled={!outlet || cart.length === 0}
+            disabled={!outlet || cart.length === 0 || submitting}
           >
-            Confirm pickup order
+            {submitting ? "Placing order..." : "Confirm pickup order"}
           </button>
-          <span className="summary-footnote">Demo only - no payment is taken</span>
+          <span className="summary-footnote">Payment is collected at pickup.</span>
         </OrderSummary>
       </form>
     </OrderPageLayout>

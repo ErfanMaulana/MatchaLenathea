@@ -1,4 +1,3 @@
-import { menuItems } from "@/data/menu";
 import type { CartItem } from "@/types";
 
 export function formatPrice(price: number) {
@@ -12,9 +11,7 @@ export function formatCompactPrice(price: number) {
 }
 
 export function getItemUnitPrice(line: CartItem) {
-  const item = menuItems.find((menuItem) => menuItem.id === line.menuId);
-  if (!item) return 0;
-  return item.price + (item.category === "drink" && line.milk === "oat" ? 10000 : 0);
+  return line.price + (line.category === "drink" && line.milk === "oat" ? 10000 : 0);
 }
 
 export function getCartTotal(cart: CartItem[]) {

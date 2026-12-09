@@ -30,7 +30,11 @@ type CartContextValue = {
   ) => void;
   setItemQuantity: (id: string, quantity: number) => void;
   removeItem: (id: string) => void;
-  completeOrder: (outlet: string) => OrderConfirmation | null;
+  completeOrder: (
+    outlet: string,
+    reference?: string,
+    total?: number,
+  ) => OrderConfirmation | null;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -51,7 +55,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
               : line,
           );
         }
-        return [...current, { id, menuId: item.id, quantity, milk, sugar }];
+        return [
+          ...current,
+          {
+            id,
+            menuId: item.id,
+            quantity,
+            milk,
+            sugar,
+            name: item.name,
+            number: item.number,
+            category: item.category,
+            price: item.price,
+            image: item.image,
+          },
+        ];
       });
     },
     [],
@@ -72,13 +90,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const completeOrder = useCallback(
-    (outlet: string) => {
+    (outlet: string, reference?: string, total?: number) => {
       if (cart.length === 0) return null;
       const order: OrderConfirmation = {
-        reference: `ML-${Date.now().toString().slice(-6)}`,
+        reference: reference ?? `ML-${Date.now().toString().slice(-6)}`,
         outlet,
         items: cart,
-        total: getCartTotal(cart),
+        total: total ?? getCartTotal(cart),
       };
       setLastOrder(order);
       setCart([]);

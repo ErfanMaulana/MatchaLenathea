@@ -6,7 +6,6 @@ import { Icon } from "@/components/Icons";
 import { useCart } from "@/components/CartProvider";
 import { OrderPageLayout } from "@/components/OrderPageLayout";
 import { OrderSummary, ContinueShoppingLink } from "@/components/OrderSummary";
-import { menuItems } from "@/data/menu";
 import { formatPrice, getItemUnitPrice } from "@/lib/order";
 
 function CartContent() {
@@ -44,28 +43,26 @@ function CartContent() {
           ) : (
             <div className="cart-line-list">
               {cart.map((line) => {
-                const item = menuItems.find((menuItem) => menuItem.id === line.menuId);
-                if (!item) return null;
                 const sugarLabel =
                   line.sugar === "0" ? "No sugar" : line.sugar === "50" ? "Less sugar" : "Regular";
                 return (
                   <article className="cart-line" key={line.id}>
                     <div className="cart-line-image">
-                      <Image src={item.image} alt={item.name} fill sizes="100px" />
+                      {line.image && <Image src={line.image} alt={line.name} fill sizes="100px" />}
                     </div>
                     <div className="cart-line-content">
-                      <span className="cart-line-kicker">{item.number} / MATCHA</span>
+                      <span className="cart-line-kicker">{line.number} / MATCHA</span>
                       <div className="cart-line-heading">
-                        <h3>{item.name}</h3>
+                        <h3>{line.name}</h3>
                         <button
                           className="remove-line-button"
                           onClick={() => removeItem(line.id)}
-                          aria-label={`Remove ${item.name}`}
+                          aria-label={`Remove ${line.name}`}
                         >
                           <Icon name="x" width={16} height={16} />
                         </button>
                       </div>
-                      {item.category === "drink" && (
+                      {line.category === "drink" && (
                         <p className="cart-line-options">
                           {line.milk === "oat" ? "Oatside oat milk" : "Dairy milk"}
                           <span>{sugarLabel}</span>
@@ -75,14 +72,14 @@ function CartContent() {
                         <div className="cart-quantity">
                           <button
                             onClick={() => setItemQuantity(line.id, line.quantity - 1)}
-                            aria-label={`Decrease ${item.name} quantity`}
+                            aria-label={`Decrease ${line.name} quantity`}
                           >
                             <Icon name="minus" width={14} height={14} />
                           </button>
                           <span>{line.quantity}</span>
                           <button
                             onClick={() => setItemQuantity(line.id, line.quantity + 1)}
-                            aria-label={`Increase ${item.name} quantity`}
+                            aria-label={`Increase ${line.name} quantity`}
                           >
                             <Icon name="plus" width={14} height={14} />
                           </button>

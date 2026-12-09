@@ -1,7 +1,13 @@
 import Image from "next/image";
 import { Icon } from "@/components/Icons";
 
-export function Hero({ onSelectStrawberry }: { onSelectStrawberry: () => void }) {
+export function Hero({
+  onSelectStrawberry,
+  disabled = false,
+}: {
+  onSelectStrawberry: () => void;
+  disabled?: boolean;
+}) {
   return (
     <section className="hero-section section-wrap">
       <div className="hero-copy">
@@ -16,7 +22,7 @@ export function Hero({ onSelectStrawberry }: { onSelectStrawberry: () => void })
           our strawberry matcha: bright berries, cold milk and a fresh green finish.
         </p>
         <div className="hero-actions">
-          <button className="button button-green hero-quick-add" onClick={onSelectStrawberry}>
+          <button className="button button-green hero-quick-add" onClick={onSelectStrawberry} disabled={disabled}>
             <Icon name="plus" width={16} height={16} />
             Quick-add Strawberry Matcha
           </button>
