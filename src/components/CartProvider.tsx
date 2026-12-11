@@ -11,6 +11,7 @@ import {
 import type { MenuItem } from "@/data/menu";
 import type {
   CartItem,
+  CheckoutOrderDetails,
   MilkChoice,
   OrderConfirmation,
   SugarChoice,
@@ -31,7 +32,7 @@ type CartContextValue = {
   setItemQuantity: (id: string, quantity: number) => void;
   removeItem: (id: string) => void;
   completeOrder: (
-    outlet: string,
+    details: CheckoutOrderDetails,
     reference?: string,
     total?: number,
   ) => OrderConfirmation | null;
@@ -90,11 +91,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const completeOrder = useCallback(
-    (outlet: string, reference?: string, total?: number) => {
+    (details: CheckoutOrderDetails, reference?: string, total?: number) => {
       if (cart.length === 0) return null;
       const order: OrderConfirmation = {
         reference: reference ?? `ML-${Date.now().toString().slice(-6)}`,
-        outlet,
+        ...details,
         items: cart,
         total: total ?? getCartTotal(cart),
       };

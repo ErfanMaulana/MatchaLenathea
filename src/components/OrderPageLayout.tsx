@@ -20,9 +20,7 @@ export function OrderPageLayout({
             Cart <span>{cartCount}</span>
           </Link>
         ) : (
-          <span className="order-step">
-            {step === "Checkout" ? "02" : "03"} / {step}
-          </span>
+          <span className="order-step">{step}</span>
         )}
       </header>
       <main className="order-page-main">{children}</main>

@@ -15,24 +15,44 @@ export default function ConfirmationPage() {
         <div className="confirmation-columns">
           <section className="confirmation-hero">
             <Icon name="leaf" width={42} height={42} />
-            <span className="order-kicker">Order complete / Pickup</span>
+            <span className="order-kicker">
+              Order complete / {lastOrder.orderType === "delivery" ? "Delivery" : "Order di Tempat"}
+            </span>
             <h1>Order confirmed.</h1>
-            <p>Keep this reference for pickup.</p>
+            <p>Simpan kode referensi pesanan Anda.</p>
             <strong className="order-reference">{lastOrder.reference}</strong>
           </section>
           <section className="confirmation-details">
-            <h2>Pickup details</h2>
+            <h2>Detail Pesanan</h2>
             <div className="confirmation-row">
-              <span>Outlet</span>
-              <strong>{lastOrder.outlet}</strong>
+              <span>Nama Pembeli</span>
+              <strong>{lastOrder.buyerName}</strong>
             </div>
             <div className="confirmation-row">
-              <span>Payment</span>
-              <strong>Pay at pickup</strong>
+              <span>Tipe Pesanan</span>
+              <strong>{lastOrder.orderType === "delivery" ? "Delivery Order" : "Order di Tempat"}</strong>
+            </div>
+            <div className="confirmation-row">
+              <span>{lastOrder.orderType === "delivery" ? "Alamat Pengiriman" : "Outlet"}</span>
+              <strong>
+                {lastOrder.orderType === "delivery"
+                  ? lastOrder.deliveryAddress ?? "—"
+                  : lastOrder.outlet}
+              </strong>
+            </div>
+            {lastOrder.orderType === "delivery" && lastOrder.whatsappNumber && (
+              <div className="confirmation-row">
+                <span>No. WhatsApp</span>
+                <strong>{lastOrder.whatsappNumber}</strong>
+              </div>
+            )}
+            <div className="confirmation-row">
+              <span>Metode Pembayaran</span>
+              <strong>{lastOrder.paymentMethod}</strong>
             </div>
             <div className="confirmation-row confirmation-items-heading">
-              <span>Items</span>
-              <strong>{getCartItemCount(lastOrder.items)} items</strong>
+              <span>Item</span>
+              <strong>{getCartItemCount(lastOrder.items)} item</strong>
             </div>
             <ul className="confirmed-items">
               {lastOrder.items.map((line) => {
@@ -51,7 +71,11 @@ export default function ConfirmationPage() {
             <Link className="button button-green summary-action" href="/#our-menu">
               Back to menu
             </Link>
-            <span className="summary-footnote">Keep your reference. Payment is collected at pickup.</span>
+            <span className="summary-footnote">
+              {lastOrder.orderType === "delivery"
+                ? "Delivery order wajib menggunakan QRIS."
+                : "Tunjukkan kode referensi ini di outlet."}
+            </span>
           </section>
         </div>
       ) : (

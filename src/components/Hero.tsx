@@ -31,17 +31,16 @@ export function Hero({
       </div>
 
       <div className="hero-visual">
-        <div className="hero-art-blob" aria-hidden="true" />
         <div className="hero-product-image">
           <Image
-            src="/menu/Iced Strawberry Matcha Latte.png"
-            alt="Iced strawberry matcha latte"
+            src="/Ambassador/marsha cake a wish.jpeg"
+            alt="Marsha enjoying a slice of matcha cake"
             fill
             priority
             sizes="(max-width: 760px) 100vw, 50vw"
           />
         </div>
-        <span className="hero-image-label">01 / Strawberry matcha</span>
+        {/* <span className="hero-image-label">Marsha Lenathea</span> */}
       </div>
     </section>
   );

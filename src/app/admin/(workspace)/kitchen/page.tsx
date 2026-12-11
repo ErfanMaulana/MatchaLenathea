@@ -20,7 +20,7 @@ export default async function AdminKitchenPage({
 
   const { data: orders, error } = await supabase
     .from("orders")
-    .select("id, reference, status, payment_status, payment_method, total_idr, created_at, outlet, order_items(product_name, quantity, milk, sugar)")
+    .select("id, reference, status, payment_status, payment_method, total_idr, created_at, outlet, buyer_name, order_type, delivery_address, whatsapp_number, order_items(product_name, quantity, milk, sugar)")
     .in("status", ["new", "processing", "ready"])
     .order("created_at", { ascending: true });
 
@@ -47,13 +47,24 @@ export default async function AdminKitchenPage({
                 : order.status === "processing"
                   ? nextStatuses[1]
                   : nextStatuses[2];
+            const readyLabel = order.order_type === "delivery" ? "Siap diantar" : "Siap diambil";
             return (
               <article className="admin-order-card" key={order.id}>
                 <header className="admin-order-card-header">
                   <div><span className="admin-eyebrow">{formatAdminDate(order.created_at)}</span><h2>{order.reference}</h2></div>
-                  <span className={`admin-status ${order.status}`}>{order.status === "new" ? "Baru" : order.status === "processing" ? "Diproses" : "Siap diambil"}</span>
+                  <span className={`admin-status ${order.status}`}>{order.status === "new" ? "Baru" : order.status === "processing" ? "Diproses" : readyLabel}</span>
                 </header>
-                <div className="admin-order-meta"><span>{order.outlet}</span><span>{order.payment_status === "paid" ? "Lunas" : "Belum lunas"} · {order.payment_method}</span></div>
+                <div className="admin-order-meta">
+                  <span>{order.order_type === "delivery" ? "Delivery Order" : order.outlet}</span>
+                  <span>{order.payment_status === "paid" ? "Lunas" : "Belum lunas"} · {order.payment_method}</span>
+                </div>
+                {order.buyer_name && <p className="admin-order-customer">{order.buyer_name}</p>}
+                {order.order_type === "delivery" && (
+                  <address className="admin-order-contact">
+                    <span>{order.delivery_address}</span>
+                    <span>WhatsApp: {order.whatsapp_number}</span>
+                  </address>
+                )}
                 <ul className="admin-order-items">
                   {order.order_items.map((item, index) => (
                     <li key={`${order.id}-${index}`}>
@@ -67,7 +78,9 @@ export default async function AdminKitchenPage({
                   <form action={updateOrderStatus}>
                     <input type="hidden" name="id" value={order.id} />
                     <input type="hidden" name="status" value={nextStatus.value} />
-                    <button className="admin-button" type="submit">{nextStatus.label} →</button>
+                    <button className="admin-button" type="submit">
+                      {order.status === "processing" ? readyLabel : nextStatus.label} →
+                    </button>
                   </form>
                 </footer>
               </article>

@@ -1,5 +1,6 @@
 import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+export { formatIDR } from "@/lib/format";
 
 export async function requireAdminClient() {
   const supabase = await createSupabaseServerClient();
@@ -25,14 +26,6 @@ export async function requireAdminClient() {
     throw new Error("This account is not authorized to perform admin actions.");
   }
   return supabase;
-}
-
-export function formatIDR(value: number) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(value);
 }
 
 export function formatAdminDate(value: string) {

@@ -7,11 +7,11 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 const navigation = [
-  { href: "/admin", number: "01", label: "Dashboard" },
-  { href: "/admin/menu", number: "02", label: "Kelola Menu" },
-  { href: "/admin/payments", number: "03", label: "Riwayat Pembayaran" },
-  { href: "/admin/kitchen", number: "04", label: "Live Kitchen" },
-  { href: "/admin/reports", number: "05", label: "Laporan Keuangan" },
+  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/menu", label: "Kelola Menu" },
+  { href: "/admin/payments", label: "Riwayat Pembayaran" },
+  { href: "/admin/kitchen", label: "Live Kitchen" },
+  { href: "/admin/reports", label: "Laporan Keuangan" },
 ];
 
 export function AdminShell({
@@ -58,7 +58,6 @@ export function AdminShell({
                 key={item.href}
                 aria-current={active ? "page" : undefined}
               >
-                <span>{item.number}</span>
                 {item.label}
               </Link>
             );
